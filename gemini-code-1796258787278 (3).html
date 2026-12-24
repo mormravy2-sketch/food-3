@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ប្រព័ន្ធគ្រប់គ្រងការរក្សាទុកចំណីអាហារដោយស្វ័យប្រវត្តិ - វិទ្យាល័យបាវិត</title>
+    <style>
+        :root {
+            --primary-color: #880e4f;
+            --accent-pink: #d81b60;
+            --text-main: #4a001a;
+            --shadow: 0 15px 35px rgba(136, 14, 79, 0.25);
+        }
+
+        body {
+            font-family: 'Khmer OS Siemreap', 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, rgba(136, 14, 79, 0.78) 0%, rgba(74, 0, 26, 0.85) 100%), 
+                        url('https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=1920&auto=format&fit=crop') no-repeat center center fixed;
+            background-size: cover;
+            color: var(--text-main);
+            margin: 0;
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        .browser-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 240, 245, 0.90);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .browser-bar {
+            background: linear-gradient(90deg, #880e4f, #ad1457);
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .window-dots {
+            display: flex;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .dot-red { background: #ff5f56; }
+        .dot-yellow { background: #ffbd2e; }
+        .dot-green { background: #27c93f; }
+
+        .url-bar {
+            background: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            padding: 6px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            flex-grow: 1;
+            letter-spacing: 0.5px;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1.school-title {
+            color: #880e4f;
+            font-size: 30px;
+            font-weight: bold;
+            margin: 0 0 5px 0;
+        }
+
+        h2.school-subtitle {
+            color: #ad1457;
+            font-size: 17px;
+            font-weight: 600;
+            margin: 0 0 15px 0;
+        }
+
+        p.subtitle {
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 500;
+            background: linear-gradient(135deg, #c2185b, #e91e63);
+            display: inline-block;
+            padding: 8px 22px;
+            border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(216, 27, 96, 0.3);
+            margin-bottom: 18px;
+        }
+
+        .ble-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .ble-btn {
+            background: linear-gradient(135deg, #880e4f, #d81b60);
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(136, 14, 79, 0.3);
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .ble-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .ble-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .ble-btn.disconnect {
+            background: linear-gradient(135deg, #4a001a, #7b1fa2);
+        }
+
+        .ble-btn.test-btn {
+            background: linear-gradient(135deg, #00695c, #009688);
+            padding: 8px 14px;
+            font-size: 13px;
+        }
+
+        .ble-status {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            background: rgba(136, 14, 79, 0.12);
+            color: #880e4f;
+        }
+
+        .ble-status.connected {
+            background: rgba(46, 125, 50, 0.18);
+            color: #1b5e20;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 22px;
+        }
+
+        .card {
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            color: #fff;
+            background-blend-mode: overlay;
+            background-size: cover;
+            background-position: center;
+            border-top: 6px solid #fff;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(40, 5, 20, 0.78);
+            z-index: 1;
+        }
+
+        .card > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(136, 14, 79, 0.35);
+        }
+
+        .card h3 {
+            margin: 0 0 12px 0;
+            font-size: 17px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #ff80ab;
+        }
+
+        .value-display {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 12px 0;
+            color: #ffffff;
+        }
+
+        .status-badge {
+            font-size: 12px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffccd5;
+            display: inline-block;
+            font-weight: 500;
+        }
+
+        .card.temp { 
+            background-image: url('https://images.unsplash.com/photo-1543339308-43e59d6b73a6?q=80&w=600&auto=format&fit=crop'); 
+            border-color: #03a9f4; 
+        }
+        .card.humidity { 
+            background-image: url('https://images.unsplash.com/photo-1534274988757-a28bf1a57c17?q=80&w=600&auto=format&fit=crop'); 
+            border-color: #00bcd4; 
+        }
+        .card.airflow { 
+            background-image: url('https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?q=80&w=600&auto=format&fit=crop'); 
+            border-color: #8bc34a; 
+        }
+        .card.ph { 
+            background-image: url('https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?q=80&w=600&auto=format&fit=crop'); 
+            border-color: #ab47bc; 
+        }
+        .card.cooling { 
+            background-image: url('https://images.unsplash.com/photo-1584744982491-665216d95f8b?q=80&w=600&auto=format&fit=crop'); 
+            border-color: #ff5722; 
+        }
+
+        .switch-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 12px;
+            border-radius: 12px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 24px;
+        }
+
+        .switch input { 
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #ff5722;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        .cooling-status {
+            font-weight: 500;
+            font-size: 14px;
+            color: #ffab91;
+        }
+
+        .test-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .log-box {
+            margin-top: 28px;
+            background: rgba(74, 0, 26, 0.88);
+            color: #ffe4ec;
+            border-radius: 16px;
+            padding: 16px 20px;
+            font-family: Consolas, monospace;
+            font-size: 13px;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        .log-box .log-title {
+            font-family: 'Khmer OS Siemreap', sans-serif;
+            font-weight: 600;
+            color: #ff80ab;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="browser-container">
+        <div class="browser-bar">
+            <div class="window-dots">
+                <span class="dot dot-red"></span>
+                <span class="dot dot-yellow"></span>
+                <span class="dot dot-green"></span>
+            </div>
+            <div class="url-bar">https://bavet-tech-highschool.edu.kh/smart-food-storage (Bluetooth UART)</div>
+        </div>
+
+        <div class="content">
+            <header>
+                <h1 class="school-title">វិទ្យាល័យចំណេះទូទៅ និងបច្ចេកទេសបាវិត</h1>
+                <h2 class="school-subtitle">GENERAL AND TECHNICAL HIGH SCHOOL BAVET</h2>
+                <p class="subtitle">🌸 ប្រព័ន្ធគ្រប់គ្រងការរក្សាទុកចំណីអាហារដោយស្វ័យប្រវត្តិ (Smart Cold Storage System)</p>
+
+                <div class="ble-bar">
+                    <button id="connectBleBtn" class="ble-btn" onclick="connectMicrobitBLE()">🔵 ភ្ជាប់ប្លូធូ micro:bit</button>
+                    <button id="disconnectBleBtn" class="ble-btn disconnect" onclick="disconnectMicrobitBLE()" disabled>ផ្តាច់ការភ្ជាប់</button>
+                    <span id="bleStatus" class="ble-status">ស្ថានភាពប្លូធូ៖ មិនទាន់ភ្ជាប់</span>
+                </div>
+            </header>
+
+            <div class="dashboard-grid">
+                <!-- 1. សីតុណ្ហភាព -->
+                <div class="card temp">
+                    <h3>🌡️ សីតុណ្ហភាព</h3>
+                    <div class="value-display" id="tempValue">3.8 °C</div>
+                    <span class="status-badge" id="tempStatus">ស្ថេរភាពល្អ (Optimal)</span>
+                </div>
+
+                <!-- 2. សំណើម -->
+                <div class="card humidity">
+                    <h3>💧 សំណើមខ្យល់</h3>
+                    <div class="value-display" id="humidityValue">82% RH</div>
+                    <span class="status-badge" id="humidityStatus">រក្សាភាពស្រស់បានល្អ</span>
+                </div>
+
+                <!-- 3. កម្រិតខ្យល់ -->
+                <div class="card airflow">
+                    <h3>💨 ចរន្តខ្យល់ (O₂/CO₂)</h3>
+                    <div class="value-display" id="airflowValue">99.1%</div>
+                    <span class="status-badge" id="airflowStatus">ខ្យល់ចេញចូលប្រក្រតី</span>
+                </div>
+
+                <!-- 4. កម្រិត pH -->
+                <div class="card ph">
+                    <h3>🧪 កម្រិត pH</h3>
+                    <div class="value-display" id="phValue">6.8 pH</div>
+                    <span class="status-badge" id="phStatus">គ្មានជាតិអាស៊ីដខុសប្រក្រតី</span>
+                </div>
+
+                <!-- 5. ប្រព័ន្ធត្រជាក់ -->
+                <div class="card cooling">
+                    <h3>❄️ ប្រព័ន្ធត្រជាក់</h3>
+                    <div class="value-display" id="coolingValue">ដំណើរការ (ON)</div>
+                    <div class="switch-container">
+                        <span class="cooling-status" id="statusText">ស្ថានភាព៖ បើក</span>
+                        <label class="switch">
+                            <input type="checkbox" id="coolingToggle" checked onchange="toggleCooling(this)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="test-actions">
+                        <button class="ble-btn test-btn" onclick="manualSend('COOL:1')">ផ្ញើ COOL:1</button>
+                        <button class="ble-btn test-btn" onclick="manualSend('COOL:0')">ផ្ញើ COOL:0</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="log-box" id="bleLog">
+                <div class="log-title">កំណត់ហេតុប្លូធូ (Bluetooth UART Log)</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const UART_SERVICE_UUID = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+        const UART_TX_CHARACTERISTIC_UUID = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+        const UART_RX_CHARACTERISTIC_UUID = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+
+        let bleDevice = null;
+        let uartTxChar = null;
+        let uartRxChar = null;
+        let rxBuffer = '';
+        let writeQueue = Promise.resolve();
+
+        function appendLog(message) {
+            const logBox = document.getElementById('bleLog');
+            const time = new Date().toLocaleTimeString('en-GB');
+            const line = document.createElement('div');
+            line.textContent = `[${time}] ${message}`;
+            logBox.appendChild(line);
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        function setBleUIState(connected, deviceName = '') {
+            document.getElementById('connectBleBtn').disabled = connected;
+            document.getElementById('disconnectBleBtn').disabled = !connected;
+            const statusEl = document.getElementById('bleStatus');
+
+            if (connected) {
+                statusEl.textContent = `ស្ថានភាពប្លូធូ៖ បានភ្ជាប់ (${deviceName || 'BBC micro:bit'})`;
+                statusEl.classList.add('connected');
+            } else {
+                statusEl.textContent = 'ស្ថានភាពប្លូធូ៖ មិនទាន់ភ្ជាប់';
+                statusEl.classList.remove('connected');
+            }
+        }
+
+        async function connectMicrobitBLE() {
+            if (!navigator.bluetooth) {
+                alert('Browser នេះមិនគាំទ្រ Web Bluetooth ទេ។ សូមប្រើ Chrome ឬ Edge នៅលើ HTTPS ឬ localhost។');
+                return;
+            }
+
+            try {
+                appendLog('កំពុងស្វែងរក BBC micro:bit...');
+                bleDevice = await navigator.bluetooth.requestDevice({
+                    filters: [{ namePrefix: 'BBC micro:bit' }],
+                    optionalServices: [UART_SERVICE_UUID]
+                });
+
+                bleDevice.addEventListener('gattserverdisconnected', onDisconnected);
+
+                const server = await bleDevice.gatt.connect();
+                appendLog('បានភ្ជាប់ GATT Server។ កំពុងបើក UART Service...');
+
+                const service = await server.getPrimaryService(UART_SERVICE_UUID);
+                uartTxChar = await service.getCharacteristic(UART_TX_CHARACTERISTIC_UUID);
+                uartRxChar = await service.getCharacteristic(UART_RX_CHARACTERISTIC_UUID);
+
+                await uartRxChar.startNotifications();
+                uartRxChar.addEventListener('characteristicvaluechanged', handleRxData);
+
+                setBleUIState(true, bleDevice.name);
+                appendLog(`ភ្ជាប់ ${bleDevice.name || 'BBC micro:bit'} ជោគជ័យ!`);
+
+                const isCoolingOn = document.getElementById('coolingToggle').checked;
+                await sendUartCommand(isCoolingOn ? 'COOL:1' : 'COOL:0');
+            } catch (error) {
+                appendLog(`បរាជ័យភ្ជាប់៖ ${error.message}`);
+            }
+        }
+
+        async function disconnectMicrobitBLE() {
+            if (bleDevice && bleDevice.gatt.connected) {
+                await bleDevice.gatt.disconnect();
+            }
+            onDisconnected();
+        }
+
+        function onDisconnected() {
+            uartTxChar = null;
+            uartRxChar = null;
+            rxBuffer = '';
+            setBleUIState(false);
+            appendLog('បានផ្តាច់ប្លូធូ។');
+        }
+
+        function handleRxData(event) {
+            const decoder = new TextDecoder('utf-8');
+            rxBuffer += decoder.decode(event.target.value, { stream: true });
+
+            const lines = rxBuffer.split(/\r?\n/);
+            rxBuffer = lines.pop() || '';
+
+            for (const rawLine of lines) {
+                const line = rawLine.trim();
+                if (!line) continue;
+                appendLog(`ពី micro:bit៖ ${line}`);
+                parseSensorPacket(line);
+            }
+        }
+
+        function parseSensorPacket(packet) {
+            const parts = packet.split(',');
+            for (const part of parts) {
+                const [key, val] = part.split(':').map(s => s && s.trim());
+                if (!key || val === undefined) continue;
+
+                if (key === 'T') {
+                    document.getElementById('tempValue').innerText = `${val} °C`;
+                } else if (key === 'H') {
+                    document.getElementById('humidityValue').innerText = `${val}% RH`;
+                } else if (key === 'A') {
+                    document.getElementById('airflowValue').innerText = `${val}%`;
+                } else if (key === 'P') {
+                    document.getElementById('phValue').innerText = `${val} pH`;
+                } else if (key === 'COOL') {
+                    const isOn = val === '1' || val.toUpperCase() === 'ON';
+                    document.getElementById('coolingToggle').checked = isOn;
+                    updateCoolingUI(isOn);
+                }
+            }
+        }
+
+        // ផ្ញើតាម Queue និងប្រើ writeValueWithoutResponse បើមាន (ដើម្បីកុំឱ្យជាប់គាំងលើ micro:bit)
+        function sendUartCommand(cmd) {
+            writeQueue = writeQueue.then(async () => {
+                if (!uartTxChar) {
+                    appendLog(`មិនទាន់ភ្ជាប់ប្លូធូ (មិនបានផ្ញើ "${cmd}")`);
+                    return;
+                }
+                try {
+                    const encoder = new TextEncoder();
+                    const payload = encoder.encode(cmd + '\n');
+
+                    if (typeof uartTxChar.writeValueWithoutResponse === 'function') {
+                        await uartTxChar.writeValueWithoutResponse(payload);
+                    } else {
+                        await uartTxChar.writeValue(payload);
+                    }
+                    appendLog(`បានផ្ញើទៅ micro:bit៖ ${cmd}`);
+                } catch (error) {
+                    appendLog(`ផ្ញើបរាជ័យ (${cmd})៖ ${error.message}`);
+                }
+            });
+            return writeQueue;
+        }
+
+        async function manualSend(cmd) {
+            if (cmd === 'COOL:1') {
+                document.getElementById('coolingToggle').checked = true;
+                updateCoolingUI(true);
+            } else if (cmd === 'COOL:0') {
+                document.getElementById('coolingToggle').checked = false;
+                updateCoolingUI(false);
+            }
+            await sendUartCommand(cmd);
+        }
+
+        function updateCoolingUI(isOn) {
+            const valueDisplay = document.getElementById('coolingValue');
+            const statusText = document.getElementById('statusText');
+
+            if (isOn) {
+                valueDisplay.innerText = "ដំណើរការ (ON)";
+                valueDisplay.style.color = "#ffccbc";
+                statusText.innerText = "ស្ថានភាព៖ បើក";
+            } else {
+                valueDisplay.innerText = "បានបិទ (OFF)";
+                valueDisplay.style.color = "#b0bec5";
+                statusText.innerText = "ស្ថានភាព៖ បិទ";
+            }
+        }
+
+        async function toggleCooling(element) {
+            updateCoolingUI(element.checked);
+            await sendUartCommand(element.checked ? 'COOL:1' : 'COOL:0');
+        }
+    </script>
+
+</body>
+</html>
